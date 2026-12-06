@@ -12,7 +12,7 @@ const lvl=s=>s>=75?"Critical":s>=50?"High":s>=30?"Medium":"Low";
 const sla=s=>s>=75?"24 hours":s>=50?"3 days":"7 days";
 const slaD=s=>s>=75?1:s>=50?3:7;
 let seed=[["pothole",120,90,82,3,5,41,"Deep pothole near school gate"],["garbage",420,110,48,1,2,12,"Overflowing bins"],["water",250,300,71,2,1,33,"Pipe burst flooding lane"],["light",480,300,44,3,6,9,"Streetlight dead for a week"],["drain",150,260,66,1,3,21,"Clogged drain, mosquito risk"],["pothole",330,150,58,2,2,17,"Road crack widening"],["garbage",90,330,39,3,4,6,"Dump behind market"],["water",520,90,55,0,0,8,"Leaking tap at junction"],["drain",380,330,77,0,0,26,"Manhole open near hospital"],["light",200,150,35,3,5,4,"Flickering lamp"],["pothole",470,210,63,1,1,15,"Pothole near bus stop"],["garbage",300,250,52,2,3,11,"Illegal dumping"],["water",60,190,42,3,6,5,"Slow leak on main road"],["drain",540,250,49,0,0,7,"Water logging after rain"]];
-let S={role:"citizen",live:false,cat:"all",heat:true,issues:null,pin:null,img:null,res:null};
+let S={role:null,live:false,cat:"all",heat:true,issues:null,pin:null,img:null,res:null};
 try{S.issues=JSON.parse(localStorage.getItem("cl2")||"null")}catch(e){}
 if(!S.issues)S.issues=seed.map((r,i)=>({id:"CL-"+(1001+i),cat:r[0],x:r[1],y:r[2],sev:r[3],st:r[4],age:r[5],votes:r[6],desc:r[7]}));
 const save=()=>{try{localStorage.setItem("cl2",JSON.stringify(S.issues.map(i=>({...i,img:undefined,after:undefined}))))}catch(e){}};
@@ -185,7 +185,7 @@ $("#role").onclick=()=>signOut();
 $("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark";if(location.hash=="#dashboard")vDash()};
 let lt;function liveTimer(){clearInterval(lt);if(!S.live)return;lt=setInterval(()=>{const k=Object.keys(CATS),c=k[Math.floor(Math.random()*k.length)],x=30+Math.round(Math.random()*540),y=30+Math.round(Math.random()*340),sev=Math.min(95,CATS[c].b+Math.round(Math.random()*35));
  S.issues.unshift({id:"CL-"+(1001+S.issues.length),cat:c,x,y,sev,st:0,age:0,votes:1,desc:LIVE[c][Math.floor(Math.random()*3)]});save();toast(CATS[c].i+" New "+CATS[c].n.toLowerCase()+" in "+ward(x,y)+" · "+lvl(sev));if(location.hash=="#dashboard")vDash()},4500)}
-window.addEventListener("hashchange",draw);draw();
+window.addEventListener("hashchange",draw);
 document.addEventListener("click",e=>{const b=e.target.closest(".btn,.chip,.mini,nav button");if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement("span");d.className="rip";d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(d);setTimeout(()=>d.remove(),700)});
 document.addEventListener("mousemove",e=>{const c=e.target.closest&&e.target.closest(".card");if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}});
 if(matchMedia("(pointer:fine)").matches){const g=document.createElement("div");g.id="glow";document.body.prepend(g);let gx=innerWidth/2,gy=200,tx=gx,ty=gy;document.addEventListener("mousemove",e=>{tx=e.clientX;ty=e.clientY});(function f(){gx+=(tx-gx)*.08;gy+=(ty-gy)*.08;g.style.transform=`translate3d(${gx}px,${gy}px,0)`;requestAnimationFrame(f)})()}
@@ -277,14 +277,13 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g
 /* init */
 S.mine=load("cl2mine",["CL-1003","CL-1008"]);S.log=load("cl2log",[]);S.notice=load("cl2notice",null);
 S.issues.forEach((i,n)=>{if(i.st>=1&&!i.assignee){const os=OFFICERS[CATS[i.cat].d];i.assignee=os[n%os.length]}});
-bootAuth();
 
 
 /* ================= v5 REAL LOGIN ================= */
 var AUTH={cfg:null,sess:null};
 function authHeaders(){const h={"Content-Type":"application/json"};if(AUTH.sess&&AUTH.sess.token)h.Authorization="Bearer "+AUTH.sess.token;return h}
-async function authCfg(){if(!AUTH.cfg){try{const r=await fetch("/api/config");AUTH.cfg=r.ok?await r.json():{configured:false}}catch(e){AUTH.cfg={configured:false}}}return AUTH.cfg}
-async function sbPost(path,body,tok){const c=await authCfg(),r=await fetch(c.url+path,{method:"POST",headers:{apikey:c.anonKey,"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
+async function authCfg(){if(!AUTH.cfg){try{const r=await fetch("/api/config",{signal:AbortSignal.timeout(6000)});AUTH.cfg=r.ok?await r.json():{configured:false}}catch(e){AUTH.cfg={configured:false}}}return AUTH.cfg}
+async function sbPost(path,body,tok){const c=await authCfg(),r=await fetch(c.url+path,{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:c.anonKey,"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Request failed");return j}
 async function sha(s){if(!(window.crypto&&crypto.subtle))throw new Error("Demo login needs https or localhost");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("civiclens:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function localUsers(){let u=load("cl2users",null);if(!u){u=[{email:"officer@city.gov",name:"City Officer",role:"authority",hash:await sha("officer@city.gov:city123")}];persist("cl2users",u)}return u}
@@ -304,8 +303,8 @@ async function bootAuth(){const s=load("cl2sess",null);
  if(!s){buildNav();draw();return}
  $("#app").innerHTML='<div class="sub" style="text-align:center;margin-top:90px">Signing you in…</div>';
  try{
-  if(s.mode=="supabase"){let r=await fetch("/api/me",{headers:{Authorization:"Bearer "+s.token}});
-   if(!r.ok&&s.refresh){const n=fromSb(await sbPost("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh}));r=await fetch("/api/me",{headers:{Authorization:"Bearer "+n.token}});if(!r.ok)throw 0;return enter(n)}
+  if(s.mode=="supabase"){let r=await fetch("/api/me",{signal:AbortSignal.timeout(6000),headers:{Authorization:"Bearer "+s.token}});
+   if(!r.ok&&s.refresh){const n=fromSb(await sbPost("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh}));r=await fetch("/api/me",{signal:AbortSignal.timeout(6000),headers:{Authorization:"Bearer "+n.token}});if(!r.ok)throw 0;return enter(n)}
    if(!r.ok)throw 0;const u=await r.json();return enter({...s,role:u.role})}
   const u=(await localUsers()).find(x=>x.email==s.email);if(!u)throw 0;enter({mode:"local",email:u.email,name:u.name,role:u.role})
  }catch(e){signOut()}}
@@ -332,3 +331,6 @@ function gate(){document.body.removeAttribute("data-role");let mode="in";
    try{if(mode=="in")await signIn(em,pw);else if(await signUp(nm,em,pw)=="confirm"){mode="in";render();const x=$("#amsg");x.style.color="var(--p4)";x.textContent="Account created. Check your email to confirm, then sign in.";return}}
    catch(err){m.textContent=err.message;b.disabled=false;b.textContent=mode=="up"?"Create account":"Sign in";$("#af").animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300})}}};
  render();stagger()}
+
+/* start the app only after everything above has loaded */
+bootAuth();
