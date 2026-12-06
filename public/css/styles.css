@@ -84,3 +84,16 @@ body:not([data-route]) .view{animation:none}
 .ba::after{content:"↔";display:grid;place-items:center;position:absolute;top:50%;left:var(--s);width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;color:#6a4bd4;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.35);pointer-events:none}
 .bl{position:absolute;bottom:8px;left:8px;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(36,26,63,.7);color:#fff;pointer-events:none}.bl.r{left:auto;right:8px}
 select.chip{font-family:inherit}
+
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:start}.kb .col{display:grid;gap:10px}
+input.srch{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;outline:none;min-width:200px;transition:.3s}input.srch:focus{border-color:var(--p3);box-shadow:0 0 0 4px rgba(139,110,232,.2)}
+
+body[data-role="authority"]{--bg:#0e0a1f;--card:rgba(34,26,66,.72);--ink:#ece6ff;--mut:#a396cf;--line:rgba(160,140,255,.2);--map:#17102e;--road:#2a2050;color-scheme:dark;background-image:linear-gradient(rgba(160,140,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,140,255,.06) 1px,transparent 1px);background-size:36px 36px}
+body[data-role="authority"] .card{border-radius:14px}body[data-role="authority"] nav{border-radius:16px;border-color:rgba(232,121,249,.35)}
+body[data-role="authority"] .logo::after{content:"AUTHORITY";font-size:10px;letter-spacing:.14em;padding:3px 8px;border-radius:6px;background:linear-gradient(135deg,#e879f9,var(--p4));color:#fff;font-weight:600}
+body[data-role="authority"] .blob{opacity:.28}
+
+.authwrap{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;min-height:70vh}@media(max-width:760px){.authwrap{grid-template-columns:1fr}}
+.authcard{padding:26px;display:grid;gap:12px}.fl{display:grid;gap:6px;font-size:12px;color:var(--mut)}
+.fi{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;width:100%;transition:.3s}.fi:focus{border-color:var(--p3);box-shadow:0 0 0 4px rgba(139,110,232,.2)}
+.pw{display:flex;gap:6px;align-items:center}.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:.35s;background:linear-gradient(90deg,#e879f9,var(--p3))}
